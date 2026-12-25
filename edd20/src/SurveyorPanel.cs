@@ -457,9 +457,16 @@ namespace EDDiscovery.UserControls
             if (starclass.HasChars() && IsSet(CtrlList.showstarclass))
                 text += " | " + starclass;
             if (bodies_found > 0 && !all_found)
-                text += " | " + bodies_found + " bodies detected.".Localize();
+            {
+                string bodyCount = TrackerTranslation.FindTranslation("Bodies detected") ?? "bodies detected";
+                text += $" | {bodies_found} {bodyCount.TrimEnd('.')}.";
+            }
             if (all_found)
-                text += " | " + "System scan complete".Localize()+ ": " + bodies_found + " bodies found.".Localize();
+            {
+                string complete = "System scan complete".Localize().TrimEnd('.');
+                string bodyCount = TrackerTranslation.FindTranslation("Bodies found") ?? "bodies found";
+                text += $" | {complete}: {bodies_found} {bodyCount.TrimEnd('.')}.";
+            }
 
             SetControlText(text);
             ClearThenDrawText(extPictureBoxTitle, text);
@@ -503,9 +510,10 @@ namespace EDDiscovery.UserControls
                     {
                         nextSummaryText = nextSummaryText.AppendPrePad("~ " + value.ToString("N0") + " cr" + ";");
                     }
-                    if (systemnode.FSSTotalNonBodies != null && IsSet(CtrlList.showsignalmismatch))
+                    if (systemnode.FSSTotalNonBodies != null && systemnode.FSSTotalNonBodies.Value != clusters && IsSet(CtrlList.showsignalmismatch))
                     {
-                        nextSummaryText = nextSummaryText.AppendPrePad(systemnode.FSSTotalNonBodies.Value != clusters ? " Cluster and NonBody counts differ by ".Localize()+ Math.Abs(systemnode.FSSTotalNonBodies.Value - clusters).ToString("N0") : "");
+                        string mismatch = "Cluster and NonBody counts differ by".Localize();
+                        nextSummaryText = nextSummaryText.AppendPrePad($" {mismatch} {Math.Abs(systemnode.FSSTotalNonBodies.Value - clusters):N0}");
                     }
 
                 }

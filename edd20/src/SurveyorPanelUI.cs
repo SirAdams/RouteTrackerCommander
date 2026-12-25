@@ -113,7 +113,10 @@ namespace EDDiscovery.UserControls
 
             var searches = HistoryListQueries.Instance.Searches.Where(x => x.UserOrBuiltIn).ToList();
             foreach (var s in searches)
-                displayfilter.UC.Add(s.Name, s.Name, checkmap: 3, checkbuttontooltiptext: new string[] { "Text Output", "Voice Output" });
+                displayfilter.UC.Add(s.Name, s.Name, checkmap: 3, checkbuttontooltiptext: new[]
+                {
+                    "Text Output".Localize("Komunikaty tekstowe"), "Voice Output".Localize("Komunikaty głosowe")
+                });
 
             var under = extButtonSearches;
 
@@ -239,7 +242,8 @@ namespace EDDiscovery.UserControls
 
             int width = 430;
 
-            f.Add(new ExtendedControls.ConfigurableEntryList.Entry("Text", typeof(ExtendedControls.ExtTextBox), fsssignalstodisplay, new Point(10, 40), new Size(width - 10 - 20, 110), "List Names to show") { TextBoxMultiline = true });
+            f.Add(new ExtendedControls.ConfigurableEntryList.Entry("Text", typeof(ExtendedControls.ExtTextBox), fsssignalstodisplay, new Point(10, 40), new Size(width - 10 - 20, 110),
+                "List Names to show".Localize("Nazwy sygnałów do wyświetlenia")) { TextBoxMultiline = true });
 
             f.AddOK(new Point(width - 100, 180));
             f.AddCancel(new Point(width - 200, 180));

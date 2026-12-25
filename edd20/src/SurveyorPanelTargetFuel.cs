@@ -49,10 +49,13 @@ namespace EDDiscovery.UserControls
                             jumpstr = jumps.ToString() + " " + ((jumps == 1) ? "jump".Localize() : "jumps".Localize());
                     }
 
-                    lasttargettext = String.Format("{0}: {1} {2:N1}ly {3}", "Target".Localize(), name, dist, jumpstr);
+                    string format = TrackerTranslation.FindTranslation("Target: {0} {1:N1}ly {2}");
+                    lasttargettext = format != null ? String.Format(format, name, dist, jumpstr) :
+                        $"{"Target".Localize()}: {name} {TrackerTranslation.Distance(dist)} {jumpstr}";
+                    lasttargettext = lasttargettext.TrimEnd();
                 }
                 else
-                    lasttargettext = "No known system".Localize();
+                    lasttargettext = "No known system".Localize("Brak informacji o bieżącym układzie");
             }
 
             ClearThenDrawText(extPictureBoxTarget, lasttargettext);

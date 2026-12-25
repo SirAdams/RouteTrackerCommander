@@ -391,10 +391,56 @@ class Tests {
        && !String.IsNullOrEmpty(translated) ? translated : "Copy System Name";
    Assert(tooltips.GetToolTip(copyButton) == copyTranslation, "Copy uses the host translation when available and English otherwise");
    Assert(RouteTrackerCommander.TrackerTranslation.PanelTitle == "Śledzenie Trasy — Dowódca", "Reuse the host terms for the panel title");
-   Assert(RouteTrackerCommander.TrackerTranslation.Localize("Checking for DLC updates...") == "Checking for DLC updates...",
-          "A message specific to the extension falls back to plain English");
+   Assert(RouteTrackerCommander.TrackerTranslation.Localize("Select route to follow", "Lokalny napis") == "Wybierz trasę do śledzenia",
+          "Host translation takes precedence over a local fallback");
+   var updateMenu = updateButton.ContextMenuStrip;
+   Assert(updateMenu.Items[0].Text == "Sprawdzaj aktualizacje automatycznie", "Extension-specific menu item uses the Polish fallback");
+
+   var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+   try
+   {
+    System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
+    Call(tracker, "ApplyCommander", 21, true);
+    Call(tracker, "LoadRoute", "Alpha", -1);
+    SetField(tracker, "routecontrolsettings", "showdeviation");
+    Call(tracker, "DrawRoute", (object)null);
+    Assert(RenderStateText(Field(tracker, "routeRender")) == "Brak informacji o układzie", "Missing position has a Polish prompt");
+
+    AssertDisplayedTarget(tracker, 0, 0, "Sol", "Next");
+    AssertDisplayedTarget(tracker, 4, 3, "Intermediate system", "Next");
+    string routeText = RenderStateText(Field(tracker, "routeRender"));
+    Assert(routeText.Contains("Alpha: punkty trasy: 3, 20,0 lat świetlnych -> End, Pozostało 16,7 lat świetlnych"),
+           "Route summary uses Polish wording, a localized number and consistent spacing: " + routeText);
+    Assert(routeText.Contains("Next (Pkt. Naw. 2), Odstępstwo 3,0 lat świetlnych"),
+           "Waypoint and deviation reuse the host's translations: " + routeText);
+
+    SetField(tracker, "bodies_found", 7);
+    Assert(DrawTranslatedText(tracker, "DrawTitle", "extPictureBoxTitle").EndsWith("7 wykrytych ciał niebieskich."),
+           "Partial scan uses the native translation key");
+    SetField(tracker, "all_found", true);
+    Assert(DrawTranslatedText(tracker, "DrawTitle", "extPictureBoxTitle").EndsWith("Ukończono skan układu: 7 znalezionych ciał niebieskich."),
+           "Completed scan uses the native wording with one separator and period");
+
+    TargetClass.SetTargetOnSystem("End", 4, 8, 0);
+    Assert(DrawTranslatedText(tracker, "DrawTarget", "extPictureBoxTarget") == "Cel: End 5,0 lat świetlnych",
+           "Target and distance are translated and the system name is preserved");
+    SetField(tracker, "cur_sys", null);
+    Assert(DrawTranslatedText(tracker, "DrawTarget", "extPictureBoxTarget") == "Brak informacji o bieżącym układzie",
+           "A set target without a current position has a Polish prompt");
+   }
+   finally
+   {
+    TargetClass.ClearTarget();
+    System.Globalization.CultureInfo.CurrentCulture = previousCulture;
+   }
   }
 
+  if (File.Exists(Path.Combine(hostDirectory, "deutsch-de.tlf")))
+  {
+   Assert(translator.LoadTranslation("deutsch-de", culture, folders, 0), "Load the host's German translations");
+   Assert(RouteTrackerCommander.TrackerTranslation.Localize("No System Info", "Brak informacji o układzie") == "No System Info",
+          "The local Polish fallback does not affect a different host language");
+  }
   translator.LoadTranslation("None", culture, folders, 0);
   using (var tracker = new CommanderRouteTracker())
   {
@@ -402,6 +448,22 @@ class Tests {
    Assert(tooltips.GetToolTip((System.Windows.Forms.Control)Field(tracker, "extButtonSetRoute")) == "Select route to follow",
           "English uses the matching untranslated prompt");
    Assert(RouteTrackerCommander.TrackerTranslation.PanelTitle == "Route Tracker — Commander", "English restores the panel title");
+   Assert(RouteTrackerCommander.TrackerTranslation.Localize("No System Info", "Brak informacji o układzie") == "No System Info",
+          "English uses the original message with no active dictionary");
   }
+ }
+
+ static string DrawTranslatedText(CommanderRouteTracker tracker, string method, string boxName)
+ {
+  var box = (Control)Field(tracker, boxName);
+  box.Visible = true;
+  Call(tracker, method);
+  var rendered = (System.Collections.IDictionary)Field(tracker, "textRenders");
+  return RenderStateText(rendered[box]);
+ }
+
+ static string RenderStateText(object state)
+ {
+  return (string)state.GetType().GetField("Text", hidden).GetValue(state);
  }
 }

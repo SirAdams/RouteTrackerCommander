@@ -12,7 +12,7 @@ Standalone managed DLL extension for EDDiscovery. Adds **Route Tracker — Comma
 
 Choose the package that matches your EDDiscovery version.
 
-- **Current — EDDiscovery 20.x (1.1.6)**. Tested with EDDiscovery 20.1.1 and 20.0.1. Later 20.x releases may require a newer DLL.
+- **Current — EDDiscovery 20.x (1.1.6)**. The current test target is EDDiscovery 20.1.1. Later 20.x releases may require a newer DLL.
 - **Legacy — EDDiscovery 19.x (1.1.4)**. Use the EDD19.x package with EDDiscovery 19.1.11.
 
 Both packages contain a file named RouteTrackerCommander.dll. Install only the one matching your host. The extension checks the host version during initialization.
@@ -25,14 +25,7 @@ Package-specific VirusTotal DLL reports and build checksums are provided in each
 - Reset the saved waypoint progress when the waypoint order changes. Keep the current target for edits to waypoint notes or coordinates.
 - Continue to the next waypoint in the saved order after reaching the route. An intermediate jump keeps that target, even if it is closer to a waypoint already visited.
 - The forward arrow enters manual tracking at the displayed target, then advances from that position.
-- Use EDDiscovery's selected language after restart for the panel title, route controls, and matching messages. Display English when a translation is unavailable.
-
-## Changes in 1.1.5 (20.x)
-
-- Fix the missing EqualsIIC method exception when opening the panel or advancing a manual route target in EDDiscovery 20.0.1.
-- Fix a second incompatible BaseUtils method used when shortening body names in scan output and actions.
-- Preserve the previous case-insensitive name comparison and prefix-removal behavior using standard .NET methods.
-- Add regression coverage for name handling and actual-host manual target arrival. The 19.x package remains at 1.1.4.
+- Use EDDiscovery's selected language after restart for route summaries, target details, scan counts and route controls. Reuse host translations and supply Polish wording for messages missing from the host dictionary.
 
 ## Changes in 1.1.4 (19.x and 20.x)
 
@@ -103,15 +96,9 @@ Sources are split into edd19/src and edd20/src because EDDiscovery 20 changes th
 
 ## Validation
 
-Version 1.1.6 passed 685 assertions and resolved all 4,219 checked binary references on EDDiscovery 20.1.1 and 20.0.1. The tests cover reversal in the Expedition panel, carrier and ship jumps, keeping the next target after a detour, restoring commander progress and copying the displayed target. EDDiscovery 20.1.1 also passed startup and shutdown with the DLL loaded in an isolated profile.
+Active validation uses the current stable EDDiscovery release. Tests cover commander isolation, Expedition route reversal, carrier and ship jumps, keeping the next target after a detour, restoring progress and copying the displayed target. The tests also check route geometry, asynchronous refresh and update selection. Startup, panel loading and shutdown are checked in an isolated profile.
 
-Version 1.1.5 passes 636 assertions per 20.x host (development 20.0.0.0 and release 20.0.1), including 27 name/prefix assertions across three cultures. All 3,847 checked binary references resolve on both hosts. Isolated-profile startup, DLL initialization, manual target arrival, cached redraw, hidden-panel restoration, icon and shutdown checks pass on 20.0.1.
-
-Each updated variant additionally passes 511 geometry equivalence/cache checks and 9 asynchronous queue checks. The matching unmodified hosts (19.1.11.0 and development 20.0.0.0) passed startup, DLL initialization, hidden-panel restoration, original-icon and shutdown checks. The geometry tests cover duplicate names, missing coordinates, off-route positions and manual selection. Full-history search semantics are retained.
-
-Each variant passes 65 standalone assertions, including commander isolation, empty state, route progress, reopening, invalid positions, startup callbacks, unload/reload, failed initialization and wrong-host rejection. Both were also tested with the actual unmodified host startup, DLL initialization, native panel display and shutdown, using isolated test databases. Live game jumps still benefit from user testing.
-
-Tests are in each variant's tests folder, plus tests/StartupSmoke.cs. Test fixtures do not use the user's database. No test executable or database is included in the download packages.
+Test sources are in `edd20/tests` and `tests`. Test fixtures use a separate user database. Download packages contain the plugin and installation files.
 
 ## License and origin
 

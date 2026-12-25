@@ -21,7 +21,7 @@ namespace EDDiscovery.UserControls
             toolTip.SetToolTip(updateButton, checkButtonText);
             updateButton.Click += (sender, args) => { if (availableUpdate != null) ShowAvailableUpdate(); else CheckForDlcUpdates(true); };
             var menu = new ContextMenuStrip(); components.Add(menu);
-            var automatic = new ToolStripMenuItem("Automatically check for updates".Localize()) { CheckOnClick = true };
+            var automatic = new ToolStripMenuItem("Automatically check for updates".Localize("Sprawdzaj aktualizacje automatycznie")) { CheckOnClick = true };
             automatic.Click += (sender, args) => EliteDangerousCore.DB.UserDatabase.Instance.PutSetting(UpdateSetting, automatic.Checked);
             menu.Items.Add(automatic); menu.Items.Add(checkForUpdates, null, (sender, args) => CheckForDlcUpdates(true));
             menu.Opening += (sender, args) => automatic.Checked = EliteDangerousCore.DB.UserDatabase.Instance.GetSetting(UpdateSetting, true);
@@ -42,7 +42,7 @@ namespace EDDiscovery.UserControls
         {
             if (updateCheckRunning || updatesClosed || IsDisposed) return;
             updateCheckRunning = true;
-            toolTip.SetToolTip(updateButton, "Checking for DLC updates...".Localize());
+            toolTip.SetToolTip(updateButton, "Checking for DLC updates...".Localize("Sprawdzanie aktualizacji wtyczki…"));
             try
             {
                 var json = await ReleaseChecker.GetReleases(manual);
@@ -57,16 +57,21 @@ namespace EDDiscovery.UserControls
             catch (Exception)
             {
                 if (updatesClosed || IsDisposed) return;
-                toolTip.SetToolTip(updateButton, "Update check failed — click to retry".Localize());
-                if (manual) MessageBox.Show(this, "Could not check GitHub for updates. Check your connection or try again later.".Localize(), TrackerTranslation.PanelTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                toolTip.SetToolTip(updateButton, "Update check failed — click to retry".Localize("Nie udało się sprawdzić aktualizacji. Kliknij, aby ponowić próbę."));
+                if (manual)
+                    MessageBox.Show(this, "Could not check GitHub for updates. Check your connection or try again later.".Localize(
+                        "Nie udało się sprawdzić aktualizacji na GitHubie. Sprawdź połączenie lub spróbuj ponownie później."),
+                        TrackerTranslation.PanelTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             finally { updateCheckRunning = false; }
         }
         private void ShowAvailableUpdate()
         {
             if (availableUpdate == null) return;
-            string message = String.Format("DLC {0}{1} is available.\n\nChoose the {2} ZIP. Close EDDiscovery before replacing the DLL.\n\nOpen the release page?".Localize(),
-                availableUpdate.Version.ToString(3), availableUpdate.Preview ? " (preview)" : "", HostAssetSuffix);
+            string format = "DLC {0}{1} is available.\n\nChoose the {2} ZIP. Close EDDiscovery before replacing the DLL.\n\nOpen the release page?".Localize(
+                "Dostępna jest wersja {0}{1} wtyczki.\n\nWybierz plik ZIP dla {2}. Przed podmianą DLL zamknij EDDiscovery.\n\nOtworzyć stronę wydania?");
+            string preview = availableUpdate.Preview ? " (preview)".Localize(" (wersja testowa)") : "";
+            string message = String.Format(format, availableUpdate.Version.ToString(3), preview, HostAssetSuffix);
             if (MessageBox.Show(this, message, TrackerTranslation.PanelTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(availableUpdate.ReleaseUrl) { UseShellExecute = true });
         }

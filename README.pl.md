@@ -12,7 +12,7 @@ Dodatek DLL do EDDiscovery dodaje osobny panel **Route Tracker — Commander**. 
 
 Dostępne są dwie osobne paczki:
 
-- **Aktualna — EDDiscovery 20.x (1.1.6)**. Przetestowana z EDDiscovery 20.1.1 i 20.0.1. Kolejne wydania 20.x mogą wymagać nowszej DLL.
+- **Aktualna — EDDiscovery 20.x (1.1.6)**. Bieżące testy są wykonywane na EDDiscovery 20.1.1. Kolejne wydania 20.x mogą wymagać nowszej DLL.
 - **Starsza — EDDiscovery 19.x (1.1.4)**. Paczka EDD19.x jest przeznaczona dla EDDiscovery 19.1.11.
 
 Obie paczki zawierają plik RouteTrackerCommander.dll. Zainstaluj wyłącznie wariant pasujący do Twojego EDDiscovery. Dodatek sprawdza wersję programu podczas inicjalizacji.
@@ -25,14 +25,7 @@ Raporty VirusTotal dla poszczególnych DLL oraz sumy kontrolne znajdują się w 
 - Zmiana kolejności punktów zeruje zapisany postęp. Edycja notatek lub współrzędnych zachowuje bieżący cel.
 - Po dotarciu do trasy tracker wybiera następny punkt w zapisanej kolejności. Skok pośredni zachowuje ten cel, nawet jeśli statek znajdzie się bliżej już odwiedzonego punktu.
 - Prawa strzałka włącza śledzenie ręczne na wyświetlanym celu. Kolejne kliknięcia przechodzą do następnych punktów.
-- Tytuł panelu, ustawienia trasy i dopasowane komunikaty używają języka wybranego w EDDiscovery po ponownym uruchomieniu programu. Gdy brakuje tłumaczenia, wyświetlany jest tekst angielski.
-
-## Zmiany w 1.1.5 (20.x)
-
-- Naprawiono błąd brakującej metody EqualsIIC przy otwieraniu panelu i przechodzeniu do następnego ręcznie wybranego celu w EDDiscovery 20.0.1.
-- Naprawiono drugie niezgodne wywołanie BaseUtils, używane przy skracaniu nazw ciał niebieskich w wynikach skanowania i akcjach.
-- Zachowano dotychczasowe porównywanie nazw i usuwanie prefiksu układu, korzystając ze standardowych metod .NET.
-- Dodano testy nazw i dotarcia do ręcznie wybranego celu na rzeczywistym hoście. Wersja dla 19.x pozostaje przy 1.1.4.
+- Podsumowanie trasy, informacje o celu, liczniki skanu i ustawienia trasy używają języka wybranego w EDDiscovery po ponownym uruchomieniu programu. Wtyczka korzysta z tłumaczeń EDDiscovery i uzupełnia brakujące polskie komunikaty.
 
 ## Zmiany w 1.1.4 (19.x i 20.x)
 
@@ -103,19 +96,10 @@ MSBuild RouteTrackerCommander.csproj /t:Rebuild /p:TargetHost=edd20 /p:HostDir="
 
 ## Testy
 
-Wersja 1.1.6 przeszła 685 sprawdzeń i poprawnie rozwiązała wszystkie 4219 sprawdzonych odwołań binarnych na EDDiscovery 20.1.1 i 20.0.1. Testy obejmują odwrócenie trasy w „Ekspedycji”, skoki lotniskowca i statku, utrzymywanie celu po skoku pośrednim, odtworzenie postępu dowódcy i kopiowanie wyświetlonego celu. Sprawdzono też uruchomienie i zamknięcie EDDiscovery 20.1.1 z wtyczką w osobnym profilu.
+Bieżące testy są wykonywane na aktualnym stabilnym wydaniu EDDiscovery. Obejmują oddzielne ustawienia dowódców, odwracanie trasy w „Ekspedycji”, skoki lotniskowca i statku, utrzymanie celu po skoku pośrednim, wznawianie trasy i kopiowanie wyświetlanego celu. Testy sprawdzają także geometrię trasy, odświeżanie asynchroniczne i wybór aktualizacji. Uruchomienie programu, wczytanie panelu i zamknięcie są sprawdzane w osobnym profilu.
 
-Każdy zaktualizowany wariant przeszedł dodatkowo 511 sprawdzeń geometrii/cache oraz 9 kolejki asynchronicznej. Testy z właściwymi oryginalnymi hostami 19.1.11.0 oraz deweloperskim 20.0.0.0 potwierdziły uruchomienie, inicjalizację DLL, odtworzenie ukrytego panelu, ikonę i zamknięcie. Sprawdzono powtarzające się nazwy, brakujące współrzędne, pozycje poza trasą i tryb ręczny. Zachowano dotychczasową semantykę wyszukiwania historii.
-
-Każdy wariant przeszedł 65 sprawdzeń, obejmujących rozdzielenie komanderów, pusty widok, postęp trasy, ponowne otwieranie, nieprawidłowe pozycje, wywołania podczas startu, wyładowanie i ponowne załadowanie DLL, nieudaną inicjalizację oraz odrzucenie niewłaściwej wersji programu. Oba warianty sprawdzono również podczas rzeczywistego uruchomienia niezmodyfikowanego EDDiscovery, inicjalizacji DLL, otwierania panelu i zamykania programu, na osobnych bazach testowych. Bieżące skoki w grze nadal wymagają sprawdzenia przez użytkowników.
-
-Testy znajdują się w katalogu tests każdego wariantu oraz w tests/StartupSmoke.cs. Nie korzystają z bazy użytkownika. Paczki do pobrania nie zawierają programów testowych ani baz danych.
+Kod testów znajduje się w `edd20/tests` i `tests`. Testy korzystają z osobnej bazy użytkownika. Paczki do pobrania zawierają wtyczkę i pliki instalacyjne.
 
 ## Licencja i pochodzenie
 
 Apache License 2.0; zobacz LICENSE.md. Kod panelu wywodzi się z EDDiscovery i zachowuje oryginalne informacje o prawach autorskich. Wariant dla EDDiscovery 19 bazuje na Release_19.1.11 (a3cbe2190779ea4dcd186db65aeb3f4fa1baccb9); wariant 20 na masterze f9af793b8e4055cc384868fc902efd1c2900a8f0. Jest to dodatek społeczności, a nie oficjalne wydanie EDDiscovery.
-
-
-### Weryfikacja zgodności 1.1.5
-
-636 asercji na każdym z hostów 20.0.0.0 i 20.0.1, w tym 27 asercji nazw i prefiksów w trzech kulturach. Wszystkie 3847 sprawdzonych odwołań binarnych są poprawne na obu hostach. Testy w osobnym profilu 20.0.1 objęły uruchomienie, inicjalizację DLL, dotarcie do celu, odświeżanie i przywracanie panelu, ikonę oraz zamknięcie.

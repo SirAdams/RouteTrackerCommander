@@ -18,7 +18,8 @@ namespace RouteTrackerCommander {
   private static void RegisterPanel(EDDiscoveryForm form) {
    int id=EDDConfig.Instance.FindCreatePanelID("RouteTrackerCommander.Native");
    form.AddPanel(id,typeof(CommanderRouteTracker),null,TrackerTranslation.PanelTitle,"RouteTrackerCommander",
-    "Route Tracker with separate routes and settings for each commander",PanelInformation.PanelTypeIcons[PanelInformation.PanelIDs.RouteTracker],false);
+    "Route Tracker with separate routes and settings for each commander".Localize("Śledzenie tras z osobną trasą i ustawieniami dla każdego dowódcy"),
+    PanelInformation.PanelTypeIcons[PanelInformation.PanelIDs.RouteTracker],false);
   }
  }
 }

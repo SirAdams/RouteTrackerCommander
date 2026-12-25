@@ -41,7 +41,7 @@ namespace EDDiscovery.UserControls
 
             string lastroutetext = RouteTrackerWithoutRoute
                 ? "Select route to follow".Localize()
-                : "No System Info".Localize();
+                : "No System Info".Localize("Brak informacji o układzie");
 
             SavedRouteClass.ClosestInfo closest = null;
 
@@ -68,7 +68,10 @@ namespace EDDiscovery.UserControls
 
                         //System.Diagnostics.Debug.WriteLine($"Surveyor: {closest.lastsystem?.Name}->{closest.nextsystem?.Name} {closest.waypoint} distance to {closest.disttowaypoint} dev {closest.deviation} cuml after wp {closest.cumulativewpdist} inc wp {distleft} route {routedistance}");
 
-                        lastroutetext = String.Format("{0}: {1} WPs, {2:N1}ly -> {3}".Localize(), currentRoute.Name, currentRoute.Systems.Count, routedistance, closest.finalsystem.Name);
+                        string summaryFormat = TrackerTranslation.FindTranslation("{0}: {1} WPs, {2:N1}ly -> {3}") ??
+                            "{0}: {1} WPs, {2:N1} {4} -> {3}".Localize("{0}: punkty trasy: {1}, {2:N1} {4} -> {3}");
+                        lastroutetext = String.Format(summaryFormat, currentRoute.Name, currentRoute.Systems.Count, routedistance,
+                            closest.finalsystem.Name, "ly".Localize());
 
                         string jumpmsg = "";
                         if (IsSet(RouteControl.showJumps))
@@ -93,15 +96,16 @@ namespace EDDiscovery.UserControls
                         if (IsSet(RouteControl.showwaypoints))
                             wpposmsg = String.Format(" @{0:N1},{1:N1},{2:N1}", closest.nextsystem.X, closest.nextsystem.Y, closest.nextsystem.Z);
 
+                        string waypointDistance = TrackerTranslation.Distance(closest.disttowaypoint);
                         if (closest.deviation < 0)        // if not on path
                         {
                             lastroutetext += Environment.NewLine;
                             lastroutetext += closest.cumulativewpdist == 0 ? "From Last WP".Localize() : "To First WP".Localize();
-                            lastroutetext += $" >> {closest.disttowaypoint:N1}ly >> " + closest.nextsystem.Name + wpposmsg + jumpmsg;
+                            lastroutetext += $" >> {waypointDistance} >> " + closest.nextsystem.Name + wpposmsg + jumpmsg;
                         }
                         else
                         {
-                            lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Left {0:N1}ly".Localize(), distleft)) + Environment.NewLine;
+                            lastroutetext = RouteText.Append(lastroutetext, TrackerTranslation.RouteDistanceSuffix(", Left {0:N1}ly", "Remaining", distleft)) + Environment.NewLine;
 
                             if (distleft == 0)
                                 lastroutetext += $"{closest.nextsystem.Name}";
@@ -110,16 +114,16 @@ namespace EDDiscovery.UserControls
                                 // if in auto mode, and we have a last system, we give the last >> dist >> next
 
                                 if (currentRouteManualTarget < 0 && closest.lastsystem != null)
-                                    lastroutetext += $"{closest.lastsystem?.Name} >> {closest.disttowaypoint:N1}ly >> {closest.nextsystem.Name}";
+                                    lastroutetext += $"{closest.lastsystem.Name} >> {waypointDistance} >> {closest.nextsystem.Name}";
                                 else
-                                    lastroutetext += $"{closest.disttowaypoint:N1}ly >> {closest.nextsystem.Name}";
+                                    lastroutetext += $"{waypointDistance} >> {closest.nextsystem.Name}";
                             }
 
                             lastroutetext += " " + String.Format("(WP {0})".Localize(), closest.waypoint + 1);
                             lastroutetext += wpposmsg + jumpmsg;
 
                             if (IsSet(RouteControl.showdeviation) && closest.deviation > 0)
-                                lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Dev {0:N1}ly".Localize(), closest.deviation));
+                                lastroutetext = RouteText.Append(lastroutetext, TrackerTranslation.RouteDistanceSuffix(", Dev {0:N1}ly", "Deviation", closest.deviation));
                         }
 
                         //System.Diagnostics.Debug.WriteLine(lastroutetext);
