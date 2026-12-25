@@ -16,6 +16,7 @@ using EliteDangerousCore;
 using EliteDangerousCore.DB;
 using EliteDangerousCore.JournalEvents;
 using ExtendedControls;
+using RouteTrackerCommander;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -32,10 +33,10 @@ namespace EDDiscovery.UserControls
         public CommanderSurveyorPanel()
         {
             InitializeComponent();
+            TrackerTranslation.TranslateTooltips(toolTip, this);
             Disposed += (sender, args) => { summaryRefresh.Stop(); signalsRefresh.Stop(); };
             InitializeCopyRouteTargetButton();
             InitializeUpdateButton();
-            BaseUtils.TranslatorMkII.Instance.TranslateTooltip(toolTip, this);
 
             DBBaseName = "Surveyor";
         }
@@ -64,23 +65,40 @@ namespace EDDiscovery.UserControls
 
             rollUpPanelTop.SetToolTip(toolTip);
 
-            translatednavroutename = "Nav Route".Tx();
+            translatednavroutename = "Nav Route".Localize();
 
             displayfont = BaseUtils.FontHandler.GetFontFromSetting(GetSetting(dbFont, ""), null);        // null if not set
 
-            LoadRoute(GetSetting(dbRouteName, ""), GetSetting(dbRouteManualPos, -1));
+            LoadRouteCore(GetSetting(dbRouteName, ""), GetSetting(dbRouteManualPos, -1), false);
             routecontrolsettings = GetSetting(dbroutecontrol, "showJumps;showwaypoints;shownotetext");
 
             rollUpPanelTop.PinState = GetSetting(dbpinstate, true);
 
             drawsystemupdatetimer = new Timer(components) { Interval = 500 };
             drawsystemupdatetimer.Tick += DrawSystemUpdatetimer_Tick;
-            VisibleChanged += (sender, args) => { if (Visible && !IsClosed && !IsDisposed && DiscoveryForm != null && !loadingCommander) DrawAll(cur_sys, true); };
+            savedRouteRefreshTimer = new Timer(components) { Interval = 3000 };
+            savedRouteRefreshTimer.Tick += (sender, args) =>
+            {
+                if (RefreshSavedRoute())
+                {
+                    SetVisibility();
+                    DrawRoute(cur_sys);
+                }
+            };
+            VisibleChanged += (sender, args) =>
+            {
+                if (Visible && !IsClosed && !IsDisposed && DiscoveryForm != null && !loadingCommander)
+                {
+                    if (RefreshSavedRoute()) SetVisibility();
+                    DrawAll(cur_sys, true);
+                }
+            };
         }
 
         protected override void InitialDisplay()
         {
             StartUpdateChecks();
+            savedRouteRefreshTimer.Start();
             DrawRoute(cur_sys);
             RequestPanelOperation(this, new UserControlCommonBase.RequestHistoryGridPos());     //request an update
             SetVisibility();
@@ -90,6 +108,7 @@ namespace EDDiscovery.UserControls
         protected override void Closing()
         {
             StopUpdateChecks();
+            savedRouteRefreshTimer?.Stop();
             summaryRefresh.Stop(); signalsRefresh.Stop();
             if (DiscoveryForm == null) return;
             drawsystemupdatetimer?.Stop();
@@ -114,6 +133,7 @@ namespace EDDiscovery.UserControls
             shipinfo = hl.GetLast?.ShipInformation;
 
             if (!commanderChanged) LoadRouteCore(GetSetting(dbRouteName, ""), GetSetting(dbRouteManualPos, -1), false);
+            CheckManualTarget();
             //System.Diagnostics.Debug.WriteLine($"Surveyor {displaynumber}  History Load '{currentRoute?.Name}' {currentRoute?.Id} systems {currentRoute?.Systems.Count} lastsys '{last_sys?.Name}'");
 
             DrawAll(cur_sys);
@@ -274,7 +294,9 @@ namespace EDDiscovery.UserControls
                 {
                     instartjump = false;
                     cur_sys = he.System;        // ensure fully populated
+                    bool savedRouteChanged = RefreshSavedRoute();
                     CheckManualTarget();
+                    if (savedRouteChanged) SetVisibility();
                     System.Diagnostics.Debug.WriteLine($"{Environment.TickCount % 10000} Surveyor arrived in system {cur_sys.Name}");
                     DrawAll(cur_sys);      // we are in the system now, draw all, in case we had signals between start jump and now, and to update the route/fuel thingies
                     return;
@@ -435,9 +457,9 @@ namespace EDDiscovery.UserControls
             if (starclass.HasChars() && IsSet(CtrlList.showstarclass))
                 text += " | " + starclass;
             if (bodies_found > 0 && !all_found)
-                text += " | " + bodies_found + " bodies detected.".Tx();
+                text += " | " + bodies_found + " bodies detected.".Localize();
             if (all_found)
-                text += " | " + "System scan complete".Tx()+ ": " + bodies_found + " bodies found.".Tx();
+                text += " | " + "System scan complete".Localize()+ ": " + bodies_found + " bodies found.".Localize();
 
             SetControlText(text);
             ClearThenDrawText(extPictureBoxTitle, text);
@@ -472,7 +494,7 @@ namespace EDDiscovery.UserControls
 
                     if (scanned > 0)
                     {
-                        nextSummaryText = nextSummaryText.AppendPrePad("Scan".Tx()+ " " + scanned.ToString() + (systemnode.FSSTotalBodies != null ? (" / " + systemnode.FSSTotalBodies.Value.ToString()) : ""), Environment.NewLine);
+                        nextSummaryText = nextSummaryText.AppendPrePad("Scan".Localize()+ " " + scanned.ToString() + (systemnode.FSSTotalBodies != null ? (" / " + systemnode.FSSTotalBodies.Value.ToString()) : ""), Environment.NewLine);
                     }
 
                     long value = systemnode.ScanValue(false);   // don't include value of web bodies
@@ -483,7 +505,7 @@ namespace EDDiscovery.UserControls
                     }
                     if (systemnode.FSSTotalNonBodies != null && IsSet(CtrlList.showsignalmismatch))
                     {
-                        nextSummaryText = nextSummaryText.AppendPrePad(systemnode.FSSTotalNonBodies.Value != clusters ? " Cluster and NonBody counts differ by ".Tx()+ Math.Abs(systemnode.FSSTotalNonBodies.Value - clusters).ToString("N0") : "");
+                        nextSummaryText = nextSummaryText.AppendPrePad(systemnode.FSSTotalNonBodies.Value != clusters ? " Cluster and NonBody counts differ by ".Localize()+ Math.Abs(systemnode.FSSTotalNonBodies.Value - clusters).ToString("N0") : "");
                     }
 
                 }
@@ -802,7 +824,7 @@ namespace EDDiscovery.UserControls
                             fsssignalstodisplay.Equals("*"))
                         {
                             if (pos++ == expiredpos)
-                                ldrawsystemsignallist = ldrawsystemsignallist.AppendPrePad("Expired".Tx()+": ", Environment.NewLine + Environment.NewLine);
+                                ldrawsystemsignallist = ldrawsystemsignallist.AppendPrePad("Expired".Localize()+": ", Environment.NewLine + Environment.NewLine);
 
                             ldrawsystemsignallist = ldrawsystemsignallist.AppendPrePad(fsssig.ToString(), Environment.NewLine);
                         }

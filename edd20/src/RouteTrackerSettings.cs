@@ -39,6 +39,9 @@ namespace EDDiscovery.UserControls
                 // Invalidate the previous commander's route before reloading controls.
                 SetDisplayedRouteTarget(null);
                 currentRoute = null;
+                savedRouteName = null;
+                savedRouteDefinition = null;
+                savedAutomaticWaypoint = -1;
                 manualTarget = -1;
                 lastsystemonroute = null;
                 instartjump = false;

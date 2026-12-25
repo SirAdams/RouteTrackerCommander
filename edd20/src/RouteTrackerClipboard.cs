@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using RouteTrackerCommander;
 namespace EDDiscovery.UserControls
 {
     public partial class CommanderSurveyorPanel
@@ -9,13 +10,14 @@ namespace EDDiscovery.UserControls
         private string displayedRouteTarget;
         private void InitializeCopyRouteTargetButton()
         {
+            string copySystemName = "Copy System Name".Localize();
             copyRouteTargetButton = new ExtendedControls.ExtButton {
                 Name = "copyRouteTargetButton", Image = EDDiscovery.Icons.Controls.Copy,
                 Size = new Size(28, 28), Margin = new Padding(3, 1, 3, 1),
                 FlatStyle = FlatStyle.Flat, Enabled = false,
-                AccessibleName = "Copy current route target", UseVisualStyleBackColor = false
+                AccessibleName = copySystemName, UseVisualStyleBackColor = false
             };
-            toolTip.SetToolTip(copyRouteTargetButton, "Copy current route target to clipboard");
+            toolTip.SetToolTip(copyRouteTargetButton, copySystemName);
             copyRouteTargetButton.Click += (sender, args) => CopyDisplayedRouteTarget(SetClipboardText);
             panelControls.Controls.Add(copyRouteTargetButton);
             panelControls.Controls.SetChildIndex(copyRouteTargetButton, panelControls.Controls.GetChildIndex(extButtonControlRoute) + 1);

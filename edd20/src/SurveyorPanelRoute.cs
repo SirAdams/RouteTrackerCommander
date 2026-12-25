@@ -16,6 +16,7 @@ using EliteDangerousCore;
 using EliteDangerousCore.DB;
 using EliteDangerousCore.JournalEvents;
 using ExtendedControls;
+using RouteTrackerCommander;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -39,8 +40,8 @@ namespace EDDiscovery.UserControls
             //System.Diagnostics.Debug.WriteLine($"Surveyor draw route {sys?.Name}");
 
             string lastroutetext = RouteTrackerWithoutRoute
-                ? "No route selected. Choose a route using the route button.".Tx()
-                : "No System Info".Tx();
+                ? "Select route to follow".Localize()
+                : "No System Info".Localize();
 
             SavedRouteClass.ClosestInfo closest = null;
 
@@ -49,7 +50,7 @@ namespace EDDiscovery.UserControls
             {
                 if (currentRoute.Systems.Count == 0)
                 {
-                    lastroutetext = "Route contains no waypoints".Tx();
+                    lastroutetext = "Route contains no waypoints".Localize();
                 }
                 else
                 {
@@ -57,7 +58,7 @@ namespace EDDiscovery.UserControls
 
                     if (closest == null)  // if null, no systems found.. uh oh
                     {
-                        lastroutetext = "No systems in route have known co-ords".Tx();
+                        lastroutetext = "No systems in route have known co-ords".Localize();
                     }
                     else
                     {
@@ -67,7 +68,7 @@ namespace EDDiscovery.UserControls
 
                         //System.Diagnostics.Debug.WriteLine($"Surveyor: {closest.lastsystem?.Name}->{closest.nextsystem?.Name} {closest.waypoint} distance to {closest.disttowaypoint} dev {closest.deviation} cuml after wp {closest.cumulativewpdist} inc wp {distleft} route {routedistance}");
 
-                        lastroutetext = String.Format("{0}: {1} WPs, {2:N1}ly -> {3}".Tx(), currentRoute.Name, currentRoute.Systems.Count, routedistance, closest.finalsystem.Name);
+                        lastroutetext = String.Format("{0}: {1} WPs, {2:N1}ly -> {3}".Localize(), currentRoute.Name, currentRoute.Systems.Count, routedistance, closest.finalsystem.Name);
 
                         string jumpmsg = "";
                         if (IsSet(RouteControl.showJumps))
@@ -77,15 +78,15 @@ namespace EDDiscovery.UserControls
                                 // navroutes are precomputed, so the total jump count is from it. Else do it by distance
                                 int jumps = currentRoute.Id != -1 ? (int)Math.Ceiling(routedistance / shipfsdinfo.avgsinglejump) : currentRoute.Systems.Count - 1;
                                 if (jumps > 0)
-                                    lastroutetext += ", " + jumps.ToString() + " " + ((jumps == 1) ? "jump".Tx() : "jumps".Tx());
+                                    lastroutetext += ", " + jumps.ToString() + " " + ((jumps == 1) ? "jump".Localize() : "jumps".Localize());
 
                                 jumps = (int)Math.Ceiling(closest.disttowaypoint / shipfsdinfo.avgsinglejump);
 
                                 if (jumps > 1 && currentRoute.Id != -1) // if more than 1 jump, and not nav route
-                                    jumpmsg = ", " + jumps.ToString() + " " + ((jumps == 1) ? "jump".Tx() : "jumps".Tx());
+                                    jumpmsg = ", " + jumps.ToString() + " " + ((jumps == 1) ? "jump".Localize() : "jumps".Localize());
                             }
                             else
-                                jumpmsg = " " + (" No Ship FSD Information".Tx()).Trim();
+                                jumpmsg = " " + "No Ship FSD Information".Localize();
                         }
 
                         string wpposmsg = "";
@@ -95,12 +96,12 @@ namespace EDDiscovery.UserControls
                         if (closest.deviation < 0)        // if not on path
                         {
                             lastroutetext += Environment.NewLine;
-                            lastroutetext += closest.cumulativewpdist == 0 ? "From Last WP ".Tx() : "To First WP ".Tx();
+                            lastroutetext += closest.cumulativewpdist == 0 ? "From Last WP".Localize() : "To First WP".Localize();
                             lastroutetext += $" >> {closest.disttowaypoint:N1}ly >> " + closest.nextsystem.Name + wpposmsg + jumpmsg;
                         }
                         else
                         {
-                            lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Left {0:N1}ly".Tx(), distleft)) + Environment.NewLine;
+                            lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Left {0:N1}ly".Localize(), distleft)) + Environment.NewLine;
 
                             if (distleft == 0)
                                 lastroutetext += $"{closest.nextsystem.Name}";
@@ -114,11 +115,11 @@ namespace EDDiscovery.UserControls
                                     lastroutetext += $"{closest.disttowaypoint:N1}ly >> {closest.nextsystem.Name}";
                             }
 
-                            lastroutetext += " " + String.Format("(WP {0})".Tx(), closest.waypoint + 1);
+                            lastroutetext += " " + String.Format("(WP {0})".Localize(), closest.waypoint + 1);
                             lastroutetext += wpposmsg + jumpmsg;
 
                             if (IsSet(RouteControl.showdeviation) && closest.deviation > 0)
-                                lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Dev {0:N1}ly".Tx(), closest.deviation));
+                                lastroutetext = RouteTrackerCommander.RouteText.Append(lastroutetext, String.Format(", Dev {0:N1}ly".Localize(), closest.deviation));
                         }
 
                         //System.Diagnostics.Debug.WriteLine(lastroutetext);
@@ -128,7 +129,7 @@ namespace EDDiscovery.UserControls
                         {
                             BookmarkClass bookmark = GlobalBookMarkList.Instance.FindBookmarkOnSystem(sys.Name);
                             if (bookmark != null)
-                                lastroutetext += Environment.NewLine + String.Format("Note: {0}".Tx(), bookmark.Note);
+                                lastroutetext += Environment.NewLine + "Note".Localize() + ": " + bookmark.Note;
                         }
 
                         if (IsSet(RouteControl.shownotetext))
@@ -181,6 +182,16 @@ namespace EDDiscovery.UserControls
             // display the manual selection buttons when appropriate
             if (closest != null && !IsCurrentlyTransparent)
             {
+                var waypoints = GetRouteSystems();
+                int targetIndex = currentRouteManualTarget < 0
+                    ? waypoints.FindIndex(wp => wp.Item2 == closest.waypoint)
+                    : closest.waypoint;
+                // In automatic mode at the first waypoint, going forward can pin the next target.
+                int forwardIndex = targetIndex + 1;
+                if (currentRouteManualTarget < 0 && targetIndex >= 0
+                    && !RouteSystemNames.Equal(sys.Name, closest.nextsystem.Name))
+                    forwardIndex = targetIndex;
+
                 if (alignment == StringAlignment.Near)
                 {
                     extPictureBoxRoute[0].X += 44;
@@ -190,15 +201,15 @@ namespace EDDiscovery.UserControls
 
                 var textcolour = IsTransparentModeOn ? ExtendedControls.Theme.Current.SPanelColor : ExtendedControls.Theme.Current.LabelColor;
                 var but1 = new ExtendedControls.ImageElement.Button() { Text = "<", Font = this.Font, Bounds = new Rectangle(pos.X, pos.Y, 20, 20) };
-                but1.Enabled = currentRouteManualTarget > 0;
+                but1.Enabled = targetIndex > 0;
                 but1.BackColor = Color.Transparent; but1.ForeColor = textcolour; but1.ButtonFaceColor = Theme.Current.ButtonBackColor; but1.MouseOverFaceColor = Theme.Current.ButtonBackColor.Multiply(1.3f);
-                but1.Click += (pb, iel, w) => { currentRouteManualTarget = currentRouteManualTarget > 0 ? currentRouteManualTarget - 1 : 0; DrawRoute(cur_sys); };
+                but1.Click += (pb, iel, w) => { currentRouteManualTarget = targetIndex - 1; DrawRoute(cur_sys); };
                 extPictureBoxRoute.Add(but1);
 
                 var but2 = new ExtendedControls.ImageElement.Button() { Text = ">", Font = this.Font, Bounds = new Rectangle(but1.Bounds.Right, but1.Bounds.Top, 20, 20) };
-                but2.Enabled = currentRouteManualTarget < 0 || currentRouteManualTarget < currentRoute.Systems.Count - 1;
+                but2.Enabled = targetIndex >= 0 && forwardIndex < waypoints.Count;
                 but2.BackColor = Color.Transparent; but2.ForeColor = textcolour; but2.ButtonFaceColor = Theme.Current.ButtonBackColor; but2.MouseOverFaceColor = Theme.Current.ButtonBackColor.Multiply(1.3f);
-                but2.Click += (pb, iel, w) => { currentRouteManualTarget = currentRouteManualTarget < currentRoute.Systems.Count - 1 ? currentRouteManualTarget + 1 : 0; DrawRoute(cur_sys); };
+                but2.Click += (pb, iel, w) => { currentRouteManualTarget = forwardIndex; DrawRoute(cur_sys); };
                 extPictureBoxRoute.Add(but2);
             }
 
@@ -218,7 +229,7 @@ namespace EDDiscovery.UserControls
 
             dropdown.FitImagesToItemHeight = true;
             var list = savedroutes.Select(x => x.Name).ToList();
-            list.Insert(0, "Off".Tx());
+            list.Insert(0, "Off".Localize());
             list.Insert(1, translatednavroutename);
             dropdown.Items = list;
             dropdown.FlatStyle = FlatStyle.Popup;
@@ -267,6 +278,9 @@ namespace EDDiscovery.UserControls
 
             currentRoute = null;        // clear route and held text
             currentRouteManualTarget = -1;
+            savedRouteName = null;
+            savedRouteDefinition = null;
+            savedAutomaticWaypoint = -1;
 
             if (name.HasChars())
             {
@@ -294,9 +308,10 @@ namespace EDDiscovery.UserControls
                 }
                 else
                 {
-                    var savedroutes = SavedRouteClass.GetAllSavedRoutes();      // load routes
-                    currentRoute = savedroutes.Find(x => x.Name == name);       // pick, if not found, will be null
-                    currentRoute?.FillInCoordinates();                           // fill in any co-ords into DB - it may be in the DB without known co-ords
+                    savedRouteName = name;
+                    TryReadSavedRoute(name, out savedRouteDefinition);
+                    currentRoute = RouteWithKnownCoordinates(savedRouteDefinition);
+                    manualpos = CheckSavedWaypointOrder(currentRoute, manualpos, !persist);
                     currentRouteManualTarget = currentRoute != null && manualpos >= 0 && manualpos < currentRoute.Systems.Count ? manualpos : -1;
                     //System.Diagnostics.Debug.WriteLine($"Surveyor {displaynumber} Loaded route with {currentRoute?.Systems.Count}");
                 }
@@ -338,15 +353,15 @@ namespace EDDiscovery.UserControls
             ExtendedControls.CheckedIconNewListBoxForm displayfilter = new CheckedIconNewListBoxForm();
 
             displayfilter.UC.AddAllNone();
-            displayfilter.UC.Add(RouteControl.showJumps.ToString(), "Show Jumps To Go".Tx());
-            displayfilter.UC.Add(RouteControl.showwaypoints.ToString(), "Show Waypoint Coordinates".Tx());
-            displayfilter.UC.Add(RouteControl.showdeviation.ToString(), "Show Deviation from route".Tx());
-            displayfilter.UC.Add(RouteControl.showbookmarks.ToString(), "Show Bookmark Notes".Tx());
-            displayfilter.UC.Add(RouteControl.shownotetext.ToString(), "Show Route Note on waypoint".Tx());
-            displayfilter.UC.Add(RouteControl.autocopy.ToString(), "Auto copy waypoint".Tx());
-            displayfilter.UC.Add(RouteControl.settarget.ToString(), "Auto set target".Tx());
-            displayfilter.UC.Add(RouteControl.showtarget.ToString(), "Show Target Information".Tx());
-            displayfilter.UC.Add(RouteControl.showfuel.ToString(), "Show Fuel Information".Tx());
+            displayfilter.UC.Add(RouteControl.showJumps.ToString(), "Show Jumps To Go".Localize());
+            displayfilter.UC.Add(RouteControl.showwaypoints.ToString(), "Show Waypoint Coordinates".Localize());
+            displayfilter.UC.Add(RouteControl.showdeviation.ToString(), "Show Deviation from route".Localize());
+            displayfilter.UC.Add(RouteControl.showbookmarks.ToString(), "Show Bookmark Notes".Localize());
+            displayfilter.UC.Add(RouteControl.shownotetext.ToString(), "Show Route Note on waypoint".Localize());
+            displayfilter.UC.Add(RouteControl.autocopy.ToString(), "Auto copy waypoint".Localize());
+            displayfilter.UC.Add(RouteControl.settarget.ToString(), "Auto set target".Localize());
+            displayfilter.UC.Add(RouteControl.showtarget.ToString(), "Show Target Information".Localize());
+            displayfilter.UC.Add(RouteControl.showfuel.ToString(), "Show Fuel Information".Localize());
 
             displayfilter.AllOrNoneBack = false;
             displayfilter.UC.ImageSize = new Size(24, 24);

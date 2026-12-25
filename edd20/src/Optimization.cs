@@ -41,7 +41,9 @@ namespace EDDiscovery.UserControls {
    if(currentRoute==null || sys==null)return null;
    EnsureRouteGeometry();
    if(!closestValid || cachedPositionName!=sys.Name || cachedX!=sys.X || cachedY!=sys.Y || cachedZ!=sys.Z || cachedManualTarget!=currentRouteManualTarget) {
-    cachedClosest=currentRoute.ClosestTo(sys,currentRouteManualTarget);
+    cachedClosest = savedRouteName != null && currentRouteManualTarget < 0 && sys.HasCoordinate
+        ? GetSavedAutomaticTarget(sys)
+        : currentRoute.ClosestTo(sys, currentRouteManualTarget);
     cachedPositionName=sys.Name;cachedX=sys.X;cachedY=sys.Y;cachedZ=sys.Z;cachedManualTarget=currentRouteManualTarget;
     closestValid=true;routeClosestCalculations++;
    }

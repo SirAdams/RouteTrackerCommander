@@ -13,11 +13,19 @@ Dodatek DLL do EDDiscovery dodaje osobny panel **Route Tracker — Commander**. 
 Dostępne są dwie osobne paczki:
 
 - **EDD19.x (1.1.4)**: obecnie obsługuje EDDiscovery 19.1.11; przetestowana z oryginalnym wydaniem EDDiscovery 19.1.11.0.
-- **EDD20.x (1.1.5)**: przetestowana z EDDiscovery 20.0.1 i wcześniejszą wersją deweloperską 20.0.0.0. Naprawia niezgodność binarną z BaseUtils wprowadzoną w 20.0.1. Kolejne wersje 20.x mogą zmienić interfejs paneli i wymagać aktualizacji DLL.
+- **EDD20.x (1.1.6)**: przetestowana z EDDiscovery 20.1.1 i 20.0.1. Kolejne wersje 20.x mogą zmienić interfejs paneli i wymagać aktualizacji DLL.
 
 Obie paczki zawierają plik RouteTrackerCommander.dll. Zainstaluj wyłącznie wariant pasujący do Twojego EDDiscovery. Dodatek sprawdza wersję programu podczas inicjalizacji.
 
 Raporty VirusTotal dla poszczególnych DLL oraz sumy kontrolne znajdują się w opisach odpowiednich wydań.
+
+## Zmiany w 1.1.6 (20.x)
+
+- Tracker przejmuje zmiany zapisane w „Ekspedycji”, w tym odwróconą kolejność punktów, po pokazaniu panelu lub w ciągu trzech sekund, jeśli panel jest otwarty.
+- Zmiana kolejności punktów zeruje zapisany postęp. Edycja notatek lub współrzędnych zachowuje bieżący cel.
+- Po dotarciu do trasy tracker wybiera następny punkt w zapisanej kolejności. Skok pośredni zachowuje ten cel, nawet jeśli statek znajdzie się bliżej już odwiedzonego punktu.
+- Prawa strzałka włącza śledzenie ręczne na wyświetlanym celu. Kolejne kliknięcia przechodzą do następnych punktów.
+- Tytuł panelu, ustawienia trasy i dopasowane komunikaty używają języka wybranego w EDDiscovery po ponownym uruchomieniu programu. Gdy brakuje tłumaczenia, wyświetlany jest tekst angielski.
 
 ## Zmiany w 1.1.5 (20.x)
 
@@ -94,6 +102,8 @@ MSBuild RouteTrackerCommander.csproj /t:Rebuild /p:TargetHost=edd20 /p:HostDir="
 Źródła są rozdzielone na edd19/src i edd20/src, ponieważ EDDiscovery 20 zmienia implementację Surveyor/Route Tracker oraz interfejsy tłumaczeń. Wynikowe DLL znajdują się w bin/edd19 lub bin/edd20. Nie używaj ich zamiennie.
 
 ## Testy
+
+Wersja 1.1.6 przeszła 685 sprawdzeń i poprawnie rozwiązała wszystkie 4219 sprawdzonych odwołań binarnych na EDDiscovery 20.1.1 i 20.0.1. Testy obejmują odwrócenie trasy w „Ekspedycji”, skoki lotniskowca i statku, utrzymywanie celu po skoku pośrednim, odtworzenie postępu dowódcy i kopiowanie wyświetlonego celu. Sprawdzono też uruchomienie i zamknięcie EDDiscovery 20.1.1 z wtyczką w osobnym profilu.
 
 Każdy zaktualizowany wariant przeszedł dodatkowo 511 sprawdzeń geometrii/cache oraz 9 kolejki asynchronicznej. Testy z właściwymi oryginalnymi hostami 19.1.11.0 oraz deweloperskim 20.0.0.0 potwierdziły uruchomienie, inicjalizację DLL, odtworzenie ukrytego panelu, ikonę i zamknięcie. Sprawdzono powtarzające się nazwy, brakujące współrzędne, pozycje poza trasą i tryb ręczny. Zachowano dotychczasową semantykę wyszukiwania historii.
 

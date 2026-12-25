@@ -13,15 +13,17 @@ namespace EDDiscovery.UserControls
         private const string UpdateSetting = "RouteTrackerCommander_UpdateChecksEnabled";
         private void InitializeUpdateButton()
         {
+            string checkForUpdates = "&Check for Updates".Localize();
+            string checkButtonText = checkForUpdates.Replace("&", "");
             updateButton = new ExtendedControls.ExtButton { Name = "updateButton", Image = EDDiscovery.Icons.Controls.Refresh,
                 Size = new Size(28, 28), Margin = new Padding(3, 1, 3, 1), FlatStyle = FlatStyle.Flat,
-                AccessibleName = "Check for DLC updates", UseVisualStyleBackColor = false };
-            toolTip.SetToolTip(updateButton, "Check for DLC updates (right-click for options)");
+                AccessibleName = checkButtonText, UseVisualStyleBackColor = false };
+            toolTip.SetToolTip(updateButton, checkButtonText);
             updateButton.Click += (sender, args) => { if (availableUpdate != null) ShowAvailableUpdate(); else CheckForDlcUpdates(true); };
             var menu = new ContextMenuStrip(); components.Add(menu);
-            var automatic = new ToolStripMenuItem("Automatically check for updates") { CheckOnClick = true };
+            var automatic = new ToolStripMenuItem("Automatically check for updates".Localize()) { CheckOnClick = true };
             automatic.Click += (sender, args) => EliteDangerousCore.DB.UserDatabase.Instance.PutSetting(UpdateSetting, automatic.Checked);
-            menu.Items.Add(automatic); menu.Items.Add("Check now", null, (sender, args) => CheckForDlcUpdates(true));
+            menu.Items.Add(automatic); menu.Items.Add(checkForUpdates, null, (sender, args) => CheckForDlcUpdates(true));
             menu.Opening += (sender, args) => automatic.Checked = EliteDangerousCore.DB.UserDatabase.Instance.GetSetting(UpdateSetting, true);
             updateButton.ContextMenuStrip = menu;
             panelControls.Controls.Add(updateButton);
@@ -40,29 +42,32 @@ namespace EDDiscovery.UserControls
         {
             if (updateCheckRunning || updatesClosed || IsDisposed) return;
             updateCheckRunning = true;
-            toolTip.SetToolTip(updateButton, "Checking for DLC updates...");
+            toolTip.SetToolTip(updateButton, "Checking for DLC updates...".Localize());
             try
             {
                 var json = await ReleaseChecker.GetReleases(manual);
                 if (updatesClosed || IsDisposed) return;
                 availableUpdate = ReleaseChecker.SelectRelease(json, typeof(RouteTrackerCommanderEDDClass).Assembly.GetName().Version, HostAssetSuffix);
                 updateButton.Text = availableUpdate == null ? "" : "!";
-                toolTip.SetToolTip(updateButton, availableUpdate == null ? "No newer DLC package found — click to check again" : "DLC " + availableUpdate.Version.ToString(3) + " available — click for download");
-                if (manual) { if (availableUpdate != null) ShowAvailableUpdate(); else MessageBox.Show(this, "No newer package was found for this EDDiscovery version.", "Route Tracker Commander", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                string updateStatus = availableUpdate == null ? "No new release found".Localize() :
+                    "New Release Available!".Localize() + " (" + availableUpdate.Version.ToString(3) + ")";
+                toolTip.SetToolTip(updateButton, updateStatus);
+                if (manual) { if (availableUpdate != null) ShowAvailableUpdate(); else MessageBox.Show(this, updateStatus, TrackerTranslation.PanelTitle, MessageBoxButtons.OK, MessageBoxIcon.Information); }
             }
             catch (Exception)
             {
                 if (updatesClosed || IsDisposed) return;
-                toolTip.SetToolTip(updateButton, "Update check failed — click to retry");
-                if (manual) MessageBox.Show(this, "Could not check GitHub for updates. Check your connection or try again later.", "Route Tracker Commander", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                toolTip.SetToolTip(updateButton, "Update check failed — click to retry".Localize());
+                if (manual) MessageBox.Show(this, "Could not check GitHub for updates. Check your connection or try again later.".Localize(), TrackerTranslation.PanelTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             finally { updateCheckRunning = false; }
         }
         private void ShowAvailableUpdate()
         {
             if (availableUpdate == null) return;
-            string message = "DLC " + availableUpdate.Version.ToString(3) + (availableUpdate.Preview ? " (preview)" : "") + " is available.\n\nChoose the " + HostAssetSuffix + " ZIP. Close EDDiscovery before replacing the DLL.\n\nOpen the release page?";
-            if (MessageBox.Show(this, message, "Route Tracker Commander", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+            string message = String.Format("DLC {0}{1} is available.\n\nChoose the {2} ZIP. Close EDDiscovery before replacing the DLL.\n\nOpen the release page?".Localize(),
+                availableUpdate.Version.ToString(3), availableUpdate.Preview ? " (preview)" : "", HostAssetSuffix);
+            if (MessageBox.Show(this, message, TrackerTranslation.PanelTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(availableUpdate.ReleaseUrl) { UseShellExecute = true });
         }
         private const string HostAssetSuffix = "EDD20.x";

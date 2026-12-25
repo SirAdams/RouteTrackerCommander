@@ -13,6 +13,7 @@
  */
 
 using EliteDangerousCore;
+using RouteTrackerCommander;
 using EliteDangerousCore.DB;
 using EliteDangerousCore.JournalEvents;
 using ExtendedControls;
@@ -32,7 +33,7 @@ namespace EDDiscovery.UserControls
         {
             //System.Diagnostics.Debug.WriteLine($"Surveyor draw target");
 
-            string lasttargettext = "No Target".Tx();
+            string lasttargettext = "No Target".Localize();
 
             if (TargetClass.GetTargetPosition(out string name, out double x, out double y, out double z))
             {
@@ -45,13 +46,13 @@ namespace EDDiscovery.UserControls
                     {
                         int jumps = (int)Math.Ceiling(dist / shipfsdinfo.avgsinglejump);
                         if (jumps > 0)
-                            jumpstr = jumps.ToString() + " " + ((jumps == 1) ? "jump".Tx() : "jumps".Tx());
+                            jumpstr = jumps.ToString() + " " + ((jumps == 1) ? "jump".Localize() : "jumps".Localize());
                     }
 
-                    lasttargettext = String.Format("Target: {0} {1:N1}ly {2}".Tx(), name, dist, jumpstr);
+                    lasttargettext = String.Format("{0}: {1} {2:N1}ly {3}", "Target".Localize(), name, dist, jumpstr);
                 }
                 else
-                    lasttargettext = "No known system".Tx();
+                    lasttargettext = "No known system".Localize();
             }
 
             ClearThenDrawText(extPictureBoxTarget, lasttargettext);
@@ -83,7 +84,7 @@ namespace EDDiscovery.UserControls
 
                 if (shipfsdinfo != null)
                 {
-                    fueltext += string.Format(" " + "Avg {0:N1}ly Fume {1:N1}ly Range {2:N1}ly".Tx(), shipfsdinfo.avgsinglejump, shipfsdinfo.curfumessinglejump, shipfsdinfo.maxjumprange);
+                    fueltext += string.Format(" " + "Avg {0:N1}ly Fume {1:N1}ly Range {2:N1}ly".Localize(), shipfsdinfo.avgsinglejump, shipfsdinfo.curfumessinglejump, shipfsdinfo.maxjumprange);
                 }
             }
 
@@ -93,7 +94,7 @@ namespace EDDiscovery.UserControls
         // See if manual target needs updating
         private void CheckManualTarget()
         {
-            if (currentRoute != null && currentRouteManualTarget >= 0)
+            if (cur_sys != null && currentRoute != null && currentRouteManualTarget >= 0)
             {
                 var knownsystems = GetRouteSystems();
 

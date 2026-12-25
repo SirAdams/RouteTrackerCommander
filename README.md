@@ -12,11 +12,19 @@ Standalone managed DLL extension for EDDiscovery. Adds **Route Tracker — Comma
 
 Two separate packages are available:
 - **EDD19.x (1.1.4)**: currently supports EDDiscovery 19.1.11; tested with the original EDDiscovery 19.1.11.0 release.
-- **EDD20.x (1.1.5)**: tested with EDDiscovery 20.0.1 and the earlier development 20.0.0.0 host. Fixes the BaseUtils binary incompatibility introduced in 20.0.1. Future 20.x builds may change the panel API and require an updated DLL.
+- **EDD20.x (1.1.6)**: tested with EDDiscovery 20.1.1 and 20.0.1. Future 20.x builds may change the panel API and require an updated DLL.
 
 Both packages contain a file named RouteTrackerCommander.dll. Install only the one matching your host. The extension checks the host version during initialization.
 
 Package-specific VirusTotal DLL reports and build checksums are provided in each release description.
+
+## Changes in 1.1.6 (20.x)
+
+- Pick up changes saved in Expedition, including reversals, when the tracker is shown or within three seconds while it is open.
+- Reset the saved waypoint progress when the waypoint order changes. Keep the current target for edits to waypoint notes or coordinates.
+- Continue to the next waypoint in the saved order after reaching the route. An intermediate jump keeps that target, even if it is closer to a waypoint already visited.
+- The forward arrow enters manual tracking at the displayed target, then advances from that position.
+- Use EDDiscovery's selected language after restart for the panel title, route controls, and matching messages. Display English when a translation is unavailable.
 
 ## Changes in 1.1.5 (20.x)
 
@@ -93,6 +101,8 @@ MSBuild RouteTrackerCommander.csproj /t:Rebuild /p:TargetHost=edd20 /p:HostDir="
 Sources are split into edd19/src and edd20/src because EDDiscovery 20 changes the Surveyor/Route Tracker implementation and translator APIs. Output DLLs are in bin/edd19 or bin/edd20. Do not interchange them.
 
 ## Validation
+
+Version 1.1.6 passed 685 assertions and resolved all 4,219 checked binary references on EDDiscovery 20.1.1 and 20.0.1. The tests cover reversal in the Expedition panel, carrier and ship jumps, keeping the next target after a detour, restoring commander progress and copying the displayed target. EDDiscovery 20.1.1 also passed startup and shutdown with the DLL loaded in an isolated profile.
 
 Version 1.1.5 passes 636 assertions per 20.x host (development 20.0.0.0 and release 20.0.1), including 27 name/prefix assertions across three cultures. All 3,847 checked binary references resolve on both hosts. Isolated-profile startup, DLL initialization, manual target arrival, cached redraw, hidden-panel restoration, icon and shutdown checks pass on 20.0.1.
 

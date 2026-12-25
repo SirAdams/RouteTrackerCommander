@@ -16,6 +16,7 @@ using EliteDangerousCore;
 using EliteDangerousCore.DB;
 using EliteDangerousCore.JournalEvents;
 using ExtendedControls;
+using RouteTrackerCommander;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -77,24 +78,24 @@ namespace EDDiscovery.UserControls
             ExtendedControls.CheckedIconNewListBoxForm displayfilter = new CheckedIconNewListBoxForm();
 
             displayfilter.UC.AddAllNone();
-            displayfilter.UC.Add(CtrlList.allplanets.ToString(), "Show All Planets".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv10"));
-            displayfilter.UC.Add(CtrlList.showAmmonia.ToString(), "Ammonia World".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.AMWv1"));
-            displayfilter.UC.Add(CtrlList.showEarthlike.ToString(), "Earthlike World".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.ELWv5"));
-            displayfilter.UC.Add(CtrlList.showWaterWorld.ToString(), "Water World".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.WTRv7"));
-            displayfilter.UC.Add(CtrlList.showHMC.ToString(), "High metal content body".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv3"));
-            displayfilter.UC.Add(CtrlList.showMR.ToString(), "Metal-rich body".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.MRBv5"));
-            displayfilter.UC.Add(CtrlList.showTerraformable.ToString(), "Terraformable".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.ELWv5"));
-            displayfilter.UC.Add(CtrlList.showVolcanism.ToString(), "Has volcanism".Tx(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv37"));
-            displayfilter.UC.Add(CtrlList.showRinged.ToString(), "Has Rings".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_RingOnly);
-            displayfilter.UC.Add(CtrlList.showEccentricity.ToString(), "High eccentricity".Tx(), global::EDDiscovery.Icons.Controls.Eccentric);
-            displayfilter.UC.Add(CtrlList.lowradius.ToString(), "Tiny body".Tx(), global::EDDiscovery.Icons.Controls.Scan_SizeSmall);
-            displayfilter.UC.Add(CtrlList.GeoSignals.ToString(), "Has geological signals".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
-            displayfilter.UC.Add(CtrlList.BioSignals.ToString(), "Has biological signals".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
-            displayfilter.UC.Add(CtrlList.signals.ToString(), "Has any other signals".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
-            displayfilter.UC.Add(CtrlList.isLandable.ToString(), "Landable".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
-            displayfilter.UC.Add(CtrlList.isLandableWithAtmosphere.ToString(), "Landable with atmosphere".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
-            displayfilter.UC.Add(CtrlList.largelandable.ToString(), "Landable and large".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
-            displayfilter.UC.Add(CtrlList.isLandableWithVolcanism.ToString(), "Landable with volcanism".Tx(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
+            displayfilter.UC.Add(CtrlList.allplanets.ToString(), "Show All Planets".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv10"));
+            displayfilter.UC.Add(CtrlList.showAmmonia.ToString(), "Ammonia World".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.AMWv1"));
+            displayfilter.UC.Add(CtrlList.showEarthlike.ToString(), "Earthlike World".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.ELWv5"));
+            displayfilter.UC.Add(CtrlList.showWaterWorld.ToString(), "Water World".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.WTRv7"));
+            displayfilter.UC.Add(CtrlList.showHMC.ToString(), "High metal content body".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv3"));
+            displayfilter.UC.Add(CtrlList.showMR.ToString(), "Metal-rich body".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.MRBv5"));
+            displayfilter.UC.Add(CtrlList.showTerraformable.ToString(), "Terraformable".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.ELWv5"));
+            displayfilter.UC.Add(CtrlList.showVolcanism.ToString(), "Has volcanism".Localize(), BaseUtils.Icons.IconSet.GetImage("Bodies.Planets.Terrestrial.HMCv37"));
+            displayfilter.UC.Add(CtrlList.showRinged.ToString(), "Has Rings".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_RingOnly);
+            displayfilter.UC.Add(CtrlList.showEccentricity.ToString(), "High eccentricity".Localize(), global::EDDiscovery.Icons.Controls.Eccentric);
+            displayfilter.UC.Add(CtrlList.lowradius.ToString(), "Tiny body".Localize(), global::EDDiscovery.Icons.Controls.Scan_SizeSmall);
+            displayfilter.UC.Add(CtrlList.GeoSignals.ToString(), "Has geological signals".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
+            displayfilter.UC.Add(CtrlList.BioSignals.ToString(), "Has biological signals".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
+            displayfilter.UC.Add(CtrlList.signals.ToString(), "Has any other signals".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_Signals);
+            displayfilter.UC.Add(CtrlList.isLandable.ToString(), "Landable".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
+            displayfilter.UC.Add(CtrlList.isLandableWithAtmosphere.ToString(), "Landable with atmosphere".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
+            displayfilter.UC.Add(CtrlList.largelandable.ToString(), "Landable and large".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
+            displayfilter.UC.Add(CtrlList.isLandableWithVolcanism.ToString(), "Landable with volcanism".Localize(), global::EDDiscovery.Icons.Controls.Scan_Bodies_LandablePlanet);
 
             CommonCtrl(displayfilter, extButtonPlanets);
 
@@ -107,7 +108,7 @@ namespace EDDiscovery.UserControls
         {
             ExtendedControls.CheckedIconNewListBoxForm displayfilter = new CheckedIconNewListBoxForm();
             displayfilter.UC.AddAllNone(3);
-            displayfilter.UC.AddGroupItem(HistoryListQueries.Instance.DefaultSearches(SettingsSplittingChar), "Default".Tx(), checkmap: 3);
+            displayfilter.UC.AddGroupItem(HistoryListQueries.Instance.DefaultSearches(SettingsSplittingChar), "Default".Localize(), checkmap: 3);
             displayfilter.UC.SettingsSplittingChar = '\u2188';     // pick a crazy one soe
 
             var searches = HistoryListQueries.Instance.Searches.Where(x => x.UserOrBuiltIn).ToList();
@@ -141,8 +142,8 @@ namespace EDDiscovery.UserControls
             ExtendedControls.CheckedIconNewListBoxForm displayfilter = new CheckedIconNewListBoxForm();
 
             displayfilter.UC.AddAllNone();
-            displayfilter.UC.Add(CtrlList.allstars.ToString(), "Show All Stars".Tx(), global::EDDiscovery.Icons.Controls.Scan_Star);
-            displayfilter.UC.Add(CtrlList.beltclusters.ToString(), "Show Belt Clusters".Tx(), global::EDDiscovery.Icons.Controls.Belt);
+            displayfilter.UC.Add(CtrlList.allstars.ToString(), "Show All Stars".Localize(), global::EDDiscovery.Icons.Controls.Scan_Star);
+            displayfilter.UC.Add(CtrlList.beltclusters.ToString(), "Show Belt Clusters".Localize(), global::EDDiscovery.Icons.Controls.Belt);
 
             CommonCtrl(displayfilter, extButtonStars);
         }
@@ -152,21 +153,21 @@ namespace EDDiscovery.UserControls
             ExtendedControls.CheckedIconNewListBoxForm displayfilter = new CheckedIconNewListBoxForm();
 
             displayfilter.UC.AddAllNone();
-            displayfilter.UC.Add(CtrlList.showValues.ToString(), "Show values".Tx());
-            displayfilter.UC.Add(CtrlList.moreinfo.ToString(), "Show more information".Tx());
-            displayfilter.UC.Add(CtrlList.showGravity.ToString(), "Show gravity of landables".Tx());
-            displayfilter.UC.Add(CtrlList.atmos.ToString(), "Show atmospheres".Tx());
-            displayfilter.UC.Add(CtrlList.temp.ToString(), "Show surface temperature".Tx());
-            displayfilter.UC.Add(CtrlList.volcanism.ToString(), "Show volcanism".Tx());
-            displayfilter.UC.Add(CtrlList.showsignals.ToString(), "Show signals".Tx());
-            displayfilter.UC.Add(CtrlList.showsignalmismatch.ToString(), "Show signal mismatch".Tx());
-            displayfilter.UC.Add(CtrlList.autohide.ToString(), "Auto Hide".Tx());
-            displayfilter.UC.Add(CtrlList.donthidefssmode.ToString(), "Don't hide in FSS Mode".Tx());
-            displayfilter.UC.Add(CtrlList.hideMapped.ToString(), "Hide already mapped bodies".Tx());
-            displayfilter.UC.Add(CtrlList.showsysinfo.ToString(), "Show system info always".Tx());
-            displayfilter.UC.Add(CtrlList.showscansum.ToString(), "Show scan summary always".Tx());
-            displayfilter.UC.Add(CtrlList.showstarclass.ToString(), "Show star class in system info".Tx());
-            displayfilter.UC.Add(CtrlList.showdividers.ToString(), "Show dividers".Tx());
+            displayfilter.UC.Add(CtrlList.showValues.ToString(), "Show values".Localize());
+            displayfilter.UC.Add(CtrlList.moreinfo.ToString(), "Show more information".Localize());
+            displayfilter.UC.Add(CtrlList.showGravity.ToString(), "Show gravity of landables".Localize());
+            displayfilter.UC.Add(CtrlList.atmos.ToString(), "Show atmospheres".Localize());
+            displayfilter.UC.Add(CtrlList.temp.ToString(), "Show surface temperature".Localize());
+            displayfilter.UC.Add(CtrlList.volcanism.ToString(), "Show volcanism".Localize());
+            displayfilter.UC.Add(CtrlList.showsignals.ToString(), "Show signals".Localize());
+            displayfilter.UC.Add(CtrlList.showsignalmismatch.ToString(), "Show signal mismatch".Localize());
+            displayfilter.UC.Add(CtrlList.autohide.ToString(), "Auto Hide".Localize());
+            displayfilter.UC.Add(CtrlList.donthidefssmode.ToString(), "Don't hide in FSS Mode".Localize());
+            displayfilter.UC.Add(CtrlList.hideMapped.ToString(), "Hide already mapped bodies".Localize());
+            displayfilter.UC.Add(CtrlList.showsysinfo.ToString(), "Show system info always".Localize());
+            displayfilter.UC.Add(CtrlList.showscansum.ToString(), "Show scan summary always".Localize());
+            displayfilter.UC.Add(CtrlList.showstarclass.ToString(), "Show star class in system info".Localize());
+            displayfilter.UC.Add(CtrlList.showdividers.ToString(), "Show dividers".Localize());
 
             CommonCtrl(displayfilter, extButtonShowControl);
         }
@@ -179,9 +180,9 @@ namespace EDDiscovery.UserControls
             string ct = CtrlList.aligncenter.ToString();
             string rt = CtrlList.alignright.ToString();
 
-            displayfilter.UC.Add(lt, "Alignment Left".Tx(), global::EDDiscovery.Icons.Controls.AlignLeft, exclusivetags: ct + ";" + rt, disableuncheck: true);
-            displayfilter.UC.Add(ct, "Alignment Center".Tx(), global::EDDiscovery.Icons.Controls.AlignCentre, exclusivetags: lt + ";" + rt, disableuncheck: true);
-            displayfilter.UC.Add(rt, "Alignment Right".Tx(), global::EDDiscovery.Icons.Controls.AlignRight, exclusivetags: lt + ";" + ct, disableuncheck: true);
+            displayfilter.UC.Add(lt, "Alignment Left".Localize(), global::EDDiscovery.Icons.Controls.AlignLeft, exclusivetags: ct + ";" + rt, disableuncheck: true);
+            displayfilter.UC.Add(ct, "Alignment Center".Localize(), global::EDDiscovery.Icons.Controls.AlignCentre, exclusivetags: lt + ";" + rt, disableuncheck: true);
+            displayfilter.UC.Add(rt, "Alignment Right".Localize(), global::EDDiscovery.Icons.Controls.AlignRight, exclusivetags: lt + ";" + ct, disableuncheck: true);
             displayfilter.CloseOnChange = true;
             CommonCtrl(displayfilter, extButtonAlignment);
         }
@@ -256,7 +257,7 @@ namespace EDDiscovery.UserControls
             };
 
             int menuGeneration = commanderGeneration;
-            DialogResult res = f.ShowDialogCentred(this.FindForm(), this.FindForm().Icon, "List signals to display, semicolon seperated".Tx(), closeicon: true);
+            DialogResult res = f.ShowDialogCentred(this.FindForm(), this.FindForm().Icon, "List signals to display, semicolon seperated".Localize(), closeicon: true);
             if (menuGeneration != commanderGeneration) return;
             if (res == DialogResult.OK)
             {
