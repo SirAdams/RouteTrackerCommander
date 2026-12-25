@@ -10,9 +10,10 @@ This standalone repository contains only the extension sources, project, tests a
 
 Standalone managed DLL extension for EDDiscovery. Adds **Route Tracker — Commander** as a separate native panel. No replacement of EDDiscovery.exe or host libraries is required.
 
-Two separate packages are available:
-- **EDD19.x (1.1.4)**: currently supports EDDiscovery 19.1.11; tested with the original EDDiscovery 19.1.11.0 release.
-- **EDD20.x (1.1.6)**: tested with EDDiscovery 20.1.1 and 20.0.1. Future 20.x builds may change the panel API and require an updated DLL.
+Choose the package that matches your EDDiscovery version.
+
+- **Current — EDDiscovery 20.x (1.1.6)**. Tested with EDDiscovery 20.1.1 and 20.0.1. Later 20.x releases may require a newer DLL.
+- **Legacy — EDDiscovery 19.x (1.1.4)**. Use the EDD19.x package with EDDiscovery 19.1.11.
 
 Both packages contain a file named RouteTrackerCommander.dll. Install only the one matching your host. The extension checks the host version during initialization.
 

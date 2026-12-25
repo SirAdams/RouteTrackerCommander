@@ -12,8 +12,8 @@ Dodatek DLL do EDDiscovery dodaje osobny panel **Route Tracker — Commander**. 
 
 Dostępne są dwie osobne paczki:
 
-- **EDD19.x (1.1.4)**: obecnie obsługuje EDDiscovery 19.1.11; przetestowana z oryginalnym wydaniem EDDiscovery 19.1.11.0.
-- **EDD20.x (1.1.6)**: przetestowana z EDDiscovery 20.1.1 i 20.0.1. Kolejne wersje 20.x mogą zmienić interfejs paneli i wymagać aktualizacji DLL.
+- **Aktualna — EDDiscovery 20.x (1.1.6)**. Przetestowana z EDDiscovery 20.1.1 i 20.0.1. Kolejne wydania 20.x mogą wymagać nowszej DLL.
+- **Starsza — EDDiscovery 19.x (1.1.4)**. Paczka EDD19.x jest przeznaczona dla EDDiscovery 19.1.11.
 
 Obie paczki zawierają plik RouteTrackerCommander.dll. Zainstaluj wyłącznie wariant pasujący do Twojego EDDiscovery. Dodatek sprawdza wersję programu podczas inicjalizacji.
 
